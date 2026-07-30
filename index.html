@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Mis tareas</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="icon" href="icon-192.png" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="theme-color" content="#1C2B3A" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #EEF1F5; min-height: 100vh; padding: 24px 16px 60px; font-family: 'Inter', sans-serif; color: #1C2B3A; }
+
+  .bit-app { max-width: 640px; margin: 0 auto; }
+
+  .bit-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
+  .bit-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 24px; margin: 0; letter-spacing: -0.01em; }
+  .bit-count { font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #5C6B7A; }
+
+  .bit-progress-track { height: 4px; background: #D8DEE4; border-radius: 2px; margin: 10px 0 22px; overflow: hidden; }
+  .bit-progress-fill { height: 100%; background: #2E86AB; transition: width 0.35s ease; }
+
+  .bit-form { display: flex; gap: 8px; margin-bottom: 18px; }
+  .bit-input { flex: 1; height: 44px; padding: 0 12px; border: 1.5px solid #D8DEE4; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 15px; background: #fff; color: #1C2B3A; }
+  .bit-input:focus { outline: none; border-color: #2E86AB; }
+  .bit-select { height: 44px; padding: 0 8px; border: 1.5px solid #D8DEE4; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 13px; background: #fff; color: #1C2B3A; }
+  .bit-add-btn { height: 44px; padding: 0 18px; border: none; border-radius: 8px; background: #1C2B3A; color: #fff; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 15px; cursor: pointer; }
+  .bit-add-btn:active { background: #2E3F52; }
+
+  .bit-filters { display: flex; gap: 6px; margin-bottom: 14px; }
+  .bit-filter-btn { border: 1.5px solid #D8DEE4; background: #fff; border-radius: 20px; padding: 6px 14px; font-size: 13px; font-family: 'Inter', sans-serif; color: #5C6B7A; cursor: pointer; }
+  .bit-filter-btn.active { background: #1C2B3A; color: #fff; border-color: #1C2B3A; }
+
+  .bit-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid #D8DEE4; background: #fff; border-radius: 10px; overflow: hidden; }
+  .bit-row { display: flex; align-items: center; gap: 12px; padding: 14px 12px 14px 14px; border-bottom: 1px solid #D8DEE4; border-left: 3px solid transparent; }
+  .bit-row:last-child { border-bottom: none; }
+  .bit-row[data-priority="alta"] { border-left-color: #E4572E; }
+  .bit-row[data-priority="media"] { border-left-color: #F2A65A; }
+  .bit-row[data-priority="baja"] { border-left-color: #B4C7D9; }
+
+  .bit-num { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #A6AFB8; width: 20px; text-align: right; flex-shrink: 0; }
+
+  .bit-check { width: 22px; height: 22px; border: 2px solid #B4C7D9; border-radius: 5px; flex-shrink: 0; cursor: pointer; display: flex; align-items: center; justify-content: center; background: #fff; }
+  .bit-check.done { background: #2E86AB; border-color: #2E86AB; }
+  .bit-check svg { width: 13px; height: 13px; stroke: #fff; stroke-width: 3; fill: none; opacity: 0; transform: scale(0.5); transition: all 0.15s ease; }
+  .bit-check.done svg { opacity: 1; transform: scale(1); }
+
+  .bit-text { flex: 1; font-size: 15px; line-height: 1.4; word-break: break-word; }
+  .bit-text.done { color: #A6AFB8; text-decoration: line-through; }
+
+  .bit-del { background: none; border: none; color: #A6AFB8; cursor: pointer; padding: 4px; display: flex; }
+  .bit-del svg { width: 17px; height: 17px; }
+
+  .bit-empty { text-align: center; padding: 40px 0; color: #A6AFB8; font-size: 14px; background: #fff; border-radius: 10px; }
+
+  .bit-install { display: none; align-items: center; justify-content: space-between; gap: 10px; background: #1C2B3A; color: #fff; padding: 10px 14px; border-radius: 10px; margin-bottom: 18px; font-size: 13px; }
+  .bit-install button { background: #fff; color: #1C2B3A; border: none; border-radius: 6px; padding: 7px 12px; font-size: 13px; font-weight: 500; cursor: pointer; }
+</style>
+</head>
+<body>
+  <div class="bit-app" id="bitApp">
+    <div class="bit-header">
+      <h1 class="bit-title">Mis tareas</h1>
+      <span class="bit-count" id="bitCount">0 / 0</span>
+    </div>
+    <div class="bit-progress-track"><div class="bit-progress-fill" id="bitProgress" style="width:0%"></div></div>
+
+    <div class="bit-install" id="bitInstallBanner">
+      <span>Instala esta app en tu pantalla de inicio</span>
+      <button id="bitInstallBtn">Instalar</button>
+    </div>
+
+    <div class="bit-form">
+      <input class="bit-input" id="bitNewText" type="text" placeholder="Escribe una tarea nueva" />
+      <select class="bit-select" id="bitNewPriority">
+        <option value="baja">baja</option>
+        <option value="media" selected>media</option>
+        <option value="alta">alta</option>
+      </select>
+      <button class="bit-add-btn" id="bitAddBtn">Agregar</button>
+    </div>
+
+    <div class="bit-filters" id="bitFilters">
+      <button class="bit-filter-btn active" data-filter="todas">todas</button>
+      <button class="bit-filter-btn" data-filter="pendientes">pendientes</button>
+      <button class="bit-filter-btn" data-filter="completadas">completadas</button>
+    </div>
+
+    <div id="bitListWrap"></div>
+  </div>
+
+<script>
+(function () {
+  var STORAGE_KEY = 'mis-tareas-v1';
+  var state = { tasks: [], filter: 'todas' };
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      state.tasks = raw ? JSON.parse(raw) : [];
+    } catch (e) {
+      state.tasks = [];
+    }
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.tasks));
+    } catch (e) {
+      console.error('No se pudo guardar', e);
+    }
+  }
+
+  function render() {
+    var tasks = state.tasks;
+    var visible = tasks.filter(function (t) {
+      if (state.filter === 'pendientes') return !t.done;
+      if (state.filter === 'completadas') return t.done;
+      return true;
+    });
+    var doneCount = tasks.filter(function (t) { return t.done; }).length;
+    var pct = tasks.length ? Math.round((doneCount / tasks.length) * 100) : 0;
+
+    document.getElementById('bitCount').textContent = doneCount + ' / ' + tasks.length;
+    document.getElementById('bitProgress').style.width = pct + '%';
+
+    document.querySelectorAll('.bit-filter-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === state.filter);
+    });
+
+    var wrap = document.getElementById('bitListWrap');
+    if (visible.length === 0) {
+      wrap.innerHTML = '<div class="bit-empty">' + (tasks.length === 0 ? 'sin tareas todavia. agrega la primera arriba.' : 'nada por aqui en este filtro.') + '</div>';
+      return;
+    }
+
+    var html = '<ul class="bit-list">';
+    visible.forEach(function (t, i) {
+      html += '<li class="bit-row" data-priority="' + t.priority + '">';
+      html += '<span class="bit-num">' + (i + 1) + '</span>';
+      html += '<span class="bit-check' + (t.done ? ' done' : '') + '" data-action="toggle" data-id="' + t.id + '">';
+      html += '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+      html += '</span>';
+      html += '<span class="bit-text' + (t.done ? ' done' : '') + '">' + escapeHtml(t.text) + '</span>';
+      html += '<button class="bit-del" data-action="delete" data-id="' + t.id + '" aria-label="Eliminar tarea"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6h14z"/></svg></button>';
+      html += '</li>';
+    });
+    html += '</ul>';
+    wrap.innerHTML = html;
+
+    wrap.querySelectorAll('[data-action="toggle"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-id');
+        var task = state.tasks.find(function (t) { return t.id === id; });
+        if (task) { task.done = !task.done; save(); render(); }
+      });
+    });
+    wrap.querySelectorAll('[data-action="delete"]').forEach(function (el) {
+      el.addEventListener('click', function () {
+        var id = el.getAttribute('data-id');
+        state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+        save(); render();
+      });
+    });
+  }
+
+  function addTask() {
+    var input = document.getElementById('bitNewText');
+    var prioritySel = document.getElementById('bitNewPriority');
+    var text = input.value.trim();
+    if (!text) return;
+    state.tasks.push({ id: uid(), text: text, priority: prioritySel.value, done: false, createdAt: Date.now() });
+    save();
+    input.value = '';
+    render();
+    input.focus();
+  }
+
+  document.getElementById('bitAddBtn').addEventListener('click', addTask);
+  document.getElementById('bitNewText').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') addTask();
+  });
+  document.getElementById('bitFilters').addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-filter]');
+    if (!btn) return;
+    state.filter = btn.getAttribute('data-filter');
+    render();
+  });
+
+  load();
+  render();
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('service-worker.js').catch(function (err) {
+        console.error('Service worker no registrado', err);
+      });
+    });
+  }
+
+  var deferredPrompt = null;
+  var banner = document.getElementById('bitInstallBanner');
+  var installBtn = document.getElementById('bitInstallBtn');
+
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    banner.style.display = 'flex';
+  });
+
+  installBtn.addEventListener('click', function () {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.finally(function () {
+      deferredPrompt = null;
+      banner.style.display = 'none';
+    });
+  });
+
+  window.addEventListener('appinstalled', function () {
+    banner.style.display = 'none';
+  });
+})();
+</script>
+</body>
+</html>
